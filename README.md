@@ -17,14 +17,24 @@ A [nodenv][] plugin to set global and project-specific environment variables.
 
 ## Installation
 
-To install nodenv-vars, clone this repository into your
-`$(nodenv root)/plugins` directory. (You'll need a recent version of nodenv
-that supports plugin bundles.)
+### Installing with Git
 
 ```console
-mkdir -p $(nodenv root)/plugins
-cd $(nodenv root)/plugins
-git clone https://github.com/nodenv/nodenv-vars.git
+git clone https://github.com/nodenv/nodenv-vars.git "$(nodenv root)"/plugins/nodenv-vars
+```
+
+### Installing with Homebrew
+
+MacOS users can install [many nodenv
+plugins](https://github.com/nodenv/homebrew-nodenv) with
+[Homebrew](https://brew.sh).
+
+_This is the recommended method of installation if you installed nodenv with
+Homebrew._
+
+```console
+brew tap nodenv/nodenv
+brew install nodenv-vars
 ```
 
 ## Usage
