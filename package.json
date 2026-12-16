@@ -24,7 +24,7 @@
     "etc"
   ],
   "scripts": {
-    "start": "bin/npm-vars",
+    "start": "bin/nodenv-vars",
     "test": "bats ${CI:+--tap} test",
     "posttest": "npm run lint",
     "lint": "git ls-files bin etc script */*.*sh | xargs shellcheck",
