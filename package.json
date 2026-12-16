@@ -29,8 +29,5 @@
     "posttest": "npm run lint",
     "lint": "git ls-files bin etc script */*.*sh | xargs shellcheck",
     "postversion": "git push --follow-tags"
-  },
-  "devDependencies": {
-    "shellcheck": "4"
   }
 }
