@@ -17,7 +17,8 @@
     "url": "https://github.com/nodenv/nodenv-vars/issues"
   },
   "directories": {
-    "bin": "bin"
+    "bin": "bin",
+    "test": "test"
   },
   "files": [
     "bin",
@@ -27,10 +28,14 @@
     "start": "bin/npm-vars",
     "test": "bats ${CI:+--tap} test",
     "posttest": "npm run lint",
-    "lint": "git ls-files bin etc script */*.*sh | xargs shellcheck",
+    "lint": "git ls-files bin etc script test */*.*sh | xargs shellcheck",
     "postversion": "git push --follow-tags"
   },
   "devDependencies": {
+    "@nodenv/nodenv": "1",
+    "bats": "1",
+    "bats-assert": "2",
+    "bats-support": "^0.3.0",
     "shellcheck": "4"
   }
 }
