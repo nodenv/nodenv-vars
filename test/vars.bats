@@ -144,6 +144,7 @@ BRACED=basebraced"
 
 @test "substitutes variables set by earlier files" {
   vars_file "${NODENV_ROOT}/vars" <<<"ROOMS=global"
+  # shellcheck disable=SC2016 # literal $ on purpose
   vars_file .nodenv-vars <<<'ROOMS=$ROOMS:project'
 
   run eval_vars ROOMS
@@ -159,6 +160,7 @@ VARS
 
   run eval_vars CMD TICKS
 
+  # shellcheck disable=SC2016 # literal $ on purpose
   assert_output 'CMD=$(echo nope)
 TICKS=`echo nope`'
 }
@@ -171,6 +173,7 @@ VARS
 
   run eval_vars DOLLAR BACKSLASH
 
+  # shellcheck disable=SC2016 # literal $ on purpose
   assert_output 'DOLLAR=$HOME
 BACKSLASH=a\b'
 }
