@@ -16,7 +16,7 @@ load test_helper
   assert_output ""
 }
 
-@test "--check succeeds silently when every line will be set as written" {
+@test "--check lists every file read when every line will be set as written" {
   vars_file "${NODENV_ROOT}/vars" <<<"GLOBAL=ok"
   vars_file .nodenv-vars <<'VARS'
 # a comment
@@ -30,7 +30,8 @@ VARS
   run nodenv vars --check
 
   assert_success
-  assert_output ""
+  assert_output "# ${NODENV_ROOT}/vars
+# ${PWD}/.nodenv-vars"
 }
 
 @test "--check reports lines that aren't assignments" {
@@ -43,7 +44,8 @@ VARS
   run nodenv vars --check
 
   assert_failure
-  assert_output "${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export EXPORTED=1
+  assert_output "# ${PWD}/.nodenv-vars
+${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export EXPORTED=1
 ${PWD}/.nodenv-vars:2: ignored; not a NAME=value assignment: SPACED = 2
 ${PWD}/.nodenv-vars:3: ignored; not a NAME=value assignment: not an assignment"
 }
@@ -58,7 +60,8 @@ VARS
   run nodenv vars --check
 
   assert_failure
-  assert_output "${PWD}/.nodenv-vars:1: quotes are kept as part of the value: DOUBLE=\"two\"
+  assert_output "# ${PWD}/.nodenv-vars
+${PWD}/.nodenv-vars:1: quotes are kept as part of the value: DOUBLE=\"two\"
 ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: SINGLE='one'"
 }
 
@@ -71,7 +74,8 @@ VARS
   run nodenv vars --check
 
   assert_failure
-  assert_output "${PWD}/.nodenv-vars:1: command substitution is not performed: PARENS=\$(date)
+  assert_output "# ${PWD}/.nodenv-vars
+${PWD}/.nodenv-vars:1: command substitution is not performed: PARENS=\$(date)
 ${PWD}/.nodenv-vars:2: command substitution is not performed: TICKS=\`date\`"
 }
 
@@ -82,7 +86,9 @@ ${PWD}/.nodenv-vars:2: command substitution is not performed: TICKS=\`date\`"
   run nodenv vars --check
 
   assert_failure
-  assert_output "${NODENV_ROOT}/vars:1: ignored; not a NAME=value assignment: export GLOBAL=1
+  assert_output "# ${NODENV_ROOT}/vars
+${NODENV_ROOT}/vars:1: ignored; not a NAME=value assignment: export GLOBAL=1
+# ${PWD}/.nodenv-vars
 ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: LOCAL=\"2\""
 }
 
