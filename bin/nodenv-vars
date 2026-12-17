@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 #
-# Usage: nodenv vars
+# Usage: nodenv vars [--check]
 #
 # Prints all nodenv-vars environment variables applicable to the
 # current working directory in the order they will be set. The output
 # format is a script that may be passed to `eval` in a Bourne-
 # compatible shell.
+#
+#   --check  Report lines in the applicable vars files that won't be set
+#            as written, and exit non-zero if there are any. Each file
+#            read is listed on stderr.
 #
 # For more information on nodenv-vars, see:
 # https://github.com/nodenv/nodenv-vars#readme
@@ -13,12 +17,18 @@
 set -e
 [ -n "$NODENV_DEBUG" ] && set -x
 
+check=""
+
 # Provide nodenv completions
 for arg; do
   case "$arg" in
   --complete)
+    echo --check
     echo --version
     exit
+    ;;
+  --check)
+    check=1
     ;;
   -v | --version)
     exec echo "nodenv-vars 1.2.0"
@@ -68,6 +78,48 @@ sanitize-vars() {
     -e "s/^[ "$'\t'"]*\([A-Za-z_][0-9A-Za-z_]*?\{0,1\}\)=\(.*\)$/export \\1='\\2'/" \
     -e "s/export \([A-Za-z_][0-9A-Za-z_]*\)?=/[ -n \"\$\\1\" ] || export \\1=/g"
 }
+
+# Report lines that are ignored, or whose values won't be what they appear
+check-vars-file() {
+  local file="$1" line value lineno=0 problems=0
+  local assignment=$'^[ \t]*[A-Za-z_][0-9A-Za-z_]*[?]?=(.*)$'
+  local blank_or_comment=$'^[ \t]*(#|$)'
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    [[ $line =~ $blank_or_comment ]] && continue
+
+    if ! [[ $line =~ $assignment ]]; then
+      echo "${file}:${lineno}: ignored; not a NAME=value assignment: ${line}"
+      problems=$((problems + 1))
+      continue
+    fi
+
+    value="${BASH_REMATCH[1]}"
+    if [[ $value =~ ^\".*\"$ || $value =~ ^\'.*\'$ ]]; then
+      echo "${file}:${lineno}: quotes are kept as part of the value: ${line}"
+      problems=$((problems + 1))
+    fi
+    if [[ $value == *"\$("* || $value == *'`'* ]]; then
+      echo "${file}:${lineno}: command substitution is not performed: ${line}"
+      problems=$((problems + 1))
+    fi
+  done <"$file"
+
+  [ "$problems" -eq 0 ]
+}
+
+if [ -n "$check" ]; then
+  find-nodenv-vars-files | {
+    status=0
+    while read -r file; do
+      echo "# $file" >&2
+      check-vars-file "$file" || status=1
+    done
+    exit "$status"
+  }
+  exit
+fi
 
 find-nodenv-vars-files | while read -r file; do
   echo "# $file"

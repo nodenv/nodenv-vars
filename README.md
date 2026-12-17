@@ -77,6 +77,14 @@ directories of the current directory will be set. Variables from the
 Use the `nodenv vars` command to print all environment variables in the
 order they'll be set.
 
+Use `nodenv vars --check` to list the vars files that apply to the current
+directory and find lines in them that won't be set as written:
+lines that aren't `VAR=value` assignments (e.g. `export VAR=value`),
+quoted values (the quotes become part of the value), and command
+substitution (which isn't performed). It exits non-zero if it finds any.
+Problems go to stdout; each file read is listed on stderr.
+The same check is provided as a `doctor` hook (see `nodenv hooks doctor`).
+
 ## Credits
 
 Forked from [Sam Stephenson](https://github.com/sstephenson)'s

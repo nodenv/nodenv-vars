@@ -13,7 +13,7 @@ load test_helper
   run nodenv vars --complete
 
   assert_success
-  assert_output -- "--version"
+  assert_line -- "--version"
 }
 
 @test "unknown arguments print usage and fail" {
