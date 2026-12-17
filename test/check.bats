@@ -99,9 +99,9 @@ ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: LOCAL=\"2\""
 
   run nodenv hooks doctor
   assert_success
-  assert_output "${NODENV_HOOK_PATH}/doctor/nodenv-vars.bash"
+  assert_output "${NODENV_HOOK_PATH}/doctor/vars.bash"
 
-  run --separate-stderr bash -c "source '${NODENV_HOOK_PATH}/doctor/nodenv-vars.bash'"
+  run --separate-stderr bash -c "source '${NODENV_HOOK_PATH}/doctor/vars.bash'"
   assert_failure
   assert_output "${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export FOO=1"
   assert_stderr ""
