@@ -7,8 +7,9 @@
 # format is a script that may be passed to `eval` in a Bourne-
 # compatible shell.
 #
-#   --check  List the applicable vars files and report lines in them that
-#            won't be set as written; exits non-zero if there are any
+#   --check  Report lines in the applicable vars files that won't be set
+#            as written, and exit non-zero if there are any. Each file
+#            read is listed on stderr.
 #
 # For more information on nodenv-vars, see:
 # https://github.com/nodenv/nodenv-vars#readme
@@ -112,7 +113,7 @@ if [ -n "$check" ]; then
   find-nodenv-vars-files | {
     status=0
     while read -r file; do
-      echo "# $file"
+      echo "# $file" >&2
       check-vars-file "$file" || status=1
     done
     exit "$status"

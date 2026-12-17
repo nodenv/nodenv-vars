@@ -82,6 +82,7 @@ directory and find lines in them that won't be set as written:
 lines that aren't `VAR=value` assignments (e.g. `export VAR=value`),
 quoted values (the quotes become part of the value), and command
 substitution (which isn't performed). It exits non-zero if it finds any.
+Problems go to stdout; each file read is listed on stderr.
 The same check is provided as a `doctor` hook (see `nodenv hooks doctor`).
 
 ## Credits

@@ -2,6 +2,8 @@
 
 load test_helper
 
+bats_require_minimum_version 1.5.0
+
 @test "--check is listed in completions" {
   run nodenv vars --complete
 
@@ -10,13 +12,14 @@ load test_helper
 }
 
 @test "--check succeeds silently without any vars files" {
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_success
   assert_output ""
+  assert_stderr ""
 }
 
-@test "--check lists every file read when every line will be set as written" {
+@test "--check lists every file read on stderr when every line will be set as written" {
   vars_file "${NODENV_ROOT}/vars" <<<"GLOBAL=ok"
   vars_file .nodenv-vars <<'VARS'
 # a comment
@@ -27,10 +30,11 @@ SUBST=$HOME/${USER}
 COND?=default
 VARS
 
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_success
-  assert_output "# ${NODENV_ROOT}/vars
+  assert_output ""
+  assert_stderr "# ${NODENV_ROOT}/vars
 # ${PWD}/.nodenv-vars"
 }
 
@@ -41,13 +45,13 @@ SPACED = 2
 not an assignment
 VARS
 
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_failure
-  assert_output "# ${PWD}/.nodenv-vars
-${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export EXPORTED=1
+  assert_output "${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export EXPORTED=1
 ${PWD}/.nodenv-vars:2: ignored; not a NAME=value assignment: SPACED = 2
 ${PWD}/.nodenv-vars:3: ignored; not a NAME=value assignment: not an assignment"
+  assert_stderr "# ${PWD}/.nodenv-vars"
 }
 
 @test "--check reports quoted values" {
@@ -57,11 +61,10 @@ SINGLE='one'
 INNER=it's "fine"
 VARS
 
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_failure
-  assert_output "# ${PWD}/.nodenv-vars
-${PWD}/.nodenv-vars:1: quotes are kept as part of the value: DOUBLE=\"two\"
+  assert_output "${PWD}/.nodenv-vars:1: quotes are kept as part of the value: DOUBLE=\"two\"
 ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: SINGLE='one'"
 }
 
@@ -71,11 +74,10 @@ PARENS=$(date)
 TICKS=`date`
 VARS
 
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_failure
-  assert_output "# ${PWD}/.nodenv-vars
-${PWD}/.nodenv-vars:1: command substitution is not performed: PARENS=\$(date)
+  assert_output "${PWD}/.nodenv-vars:1: command substitution is not performed: PARENS=\$(date)
 ${PWD}/.nodenv-vars:2: command substitution is not performed: TICKS=\`date\`"
 }
 
@@ -83,13 +85,13 @@ ${PWD}/.nodenv-vars:2: command substitution is not performed: TICKS=\`date\`"
   vars_file "${NODENV_ROOT}/vars" <<<"export GLOBAL=1"
   printf 'OK=1\nLOCAL="2"' >.nodenv-vars
 
-  run nodenv vars --check
+  run --separate-stderr nodenv vars --check
 
   assert_failure
-  assert_output "# ${NODENV_ROOT}/vars
-${NODENV_ROOT}/vars:1: ignored; not a NAME=value assignment: export GLOBAL=1
-# ${PWD}/.nodenv-vars
+  assert_output "${NODENV_ROOT}/vars:1: ignored; not a NAME=value assignment: export GLOBAL=1
 ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: LOCAL=\"2\""
+  assert_stderr "# ${NODENV_ROOT}/vars
+# ${PWD}/.nodenv-vars"
 }
 
 @test "doctor hook is discoverable and runs --check" {
@@ -99,7 +101,8 @@ ${PWD}/.nodenv-vars:2: quotes are kept as part of the value: LOCAL=\"2\""
   assert_success
   assert_output "${NODENV_HOOK_PATH}/doctor/nodenv-vars.bash"
 
-  run bash -c "source '${NODENV_HOOK_PATH}/doctor/nodenv-vars.bash'"
+  run --separate-stderr bash -c "source '${NODENV_HOOK_PATH}/doctor/nodenv-vars.bash'"
   assert_failure
-  assert_output --partial "ignored; not a NAME=value assignment: export FOO=1"
+  assert_output "${PWD}/.nodenv-vars:1: ignored; not a NAME=value assignment: export FOO=1"
+  assert_stderr ""
 }
