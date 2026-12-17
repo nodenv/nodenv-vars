@@ -2,20 +2,6 @@
 
 load test_helper
 
-@test "--version prints the plugin version" {
-  run nodenv vars --version
-
-  assert_success
-  assert_output --regexp '^nodenv-vars [0-9]+\.[0-9]+\.[0-9]+'
-}
-
-@test "--complete lists options" {
-  run nodenv vars --complete
-
-  assert_success
-  assert_line -- "--version"
-}
-
 @test "unknown arguments print usage and fail" {
   run nodenv vars --bogus
 

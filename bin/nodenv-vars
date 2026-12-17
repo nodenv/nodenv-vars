@@ -24,14 +24,10 @@ for arg; do
   case "$arg" in
   --complete)
     echo --check
-    echo --version
     exit
     ;;
   --check)
     check=1
-    ;;
-  -v | --version)
-    exec echo "nodenv-vars 1.2.0"
     ;;
   *)
     nodenv-help --usage vars >&2
